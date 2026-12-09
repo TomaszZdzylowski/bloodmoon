@@ -6,15 +6,41 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-    driver-class-name: org.postgresql.Driver
 
   jpa:
+    open-in-view: false
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: validate
     properties:
       hibernate:
         format_sql: true
 
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
 server:
   port: ${SERVER_PORT:8080}
+
+app:
+  security:
+    access-token:
+      issuer: bloodmoon-server
+      audience: bloodmoon-api
+      secret: ${ACCESS_TOKEN_SECRET}
+      validity-duration: 15m
+
+    refresh-token:
+      validity-duration: 7d
+
+    email-verification:
+      token-validity-duration: 24h
+
+logging:
+  level:
+    org.springframework.security: INFO

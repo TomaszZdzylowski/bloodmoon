@@ -1,0 +1,4 @@
+package com.bloodmoon.server.auth.dto.response;
+
+public class CurrentUserResponse {
+}
