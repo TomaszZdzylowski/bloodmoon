@@ -1,6 +1,7 @@
 package com.bloodmoon.server.features.auth.controller;
 
 import com.bloodmoon.server.features.auth.dto.request.LoginRequest;
+import com.bloodmoon.server.features.auth.dto.request.LogoutRequest;
 import com.bloodmoon.server.features.auth.dto.request.RefreshTokenRequest;
 import com.bloodmoon.server.features.auth.dto.request.RegisterRequest;
 import com.bloodmoon.server.features.auth.dto.response.LoginResponse;
@@ -31,6 +32,13 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody LogoutRequest request) {
+        authService.logout(request.refreshToken());
+
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/refresh")

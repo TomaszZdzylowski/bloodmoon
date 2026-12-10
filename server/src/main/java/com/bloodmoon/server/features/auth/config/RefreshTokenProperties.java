@@ -9,5 +9,7 @@ import org.springframework.validation.annotation.Validated;
 
 @ConfigurationProperties(prefix = "app.security.refresh-token")
 @Validated
-public record RefreshTokenProperties(@NotNull Duration validityDuration) {
+public record RefreshTokenProperties(
+        @NotNull Duration validityDuration
+) {
 }

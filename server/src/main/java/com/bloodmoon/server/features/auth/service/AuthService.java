@@ -60,13 +60,19 @@ public class AuthService {
         }
 
         String accessToken = jwtService.generateAccessToken(user.getId());
-        String refreshToken = refreshTokenService.createRefreshToken(user);
+        String refreshToken = refreshTokenService.create(user);
 
         return new LoginResponse(accessToken, refreshToken);
     }
 
+    @Transactional
+    public void logout(String rawRefreshToken) {
+        refreshTokenService.revoke(rawRefreshToken);;
+
+    }
+
     public TokenResponse refresh(String rawRefreshToken) {
-        RefreshTokenRotationResponse rotation = refreshTokenService.rotateRefreshToken(rawRefreshToken);
+        RefreshTokenRotationResponse rotation = refreshTokenService.rotate(rawRefreshToken);
         String accessToken = jwtService.generateAccessToken(rotation.userId());
 
         return new TokenResponse(accessToken, rotation.refreshToken());

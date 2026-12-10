@@ -24,13 +24,13 @@ public class RefreshTokenService {
     private final TokenGenerator tokenGenerator;
 
     @Transactional
-    public String createRefreshToken(User user) {
+    public String create(User user) {
         String rawToken = tokenGenerator.generateToken();
-        String tokenHash = tokenGenerator.encodeToken(rawToken);
+        String encodedToken = tokenGenerator.encodeToken(rawToken);
         Instant now = Instant.now();
         RefreshToken refreshToken =
                 RefreshToken.create(
-                        user, tokenHash, UUID.randomUUID(), now.plus(properties.validityDuration()));
+                        user, encodedToken, UUID.randomUUID(), now.plus(properties.validityDuration()));
 
         refreshTokenRepository.save(refreshToken);
 
@@ -38,11 +38,11 @@ public class RefreshTokenService {
     }
 
     @Transactional(noRollbackFor = RefreshTokenReuseException.class)
-    public RefreshTokenRotationResponse rotateRefreshToken(String rawToken) {
-        String tokenHash = tokenGenerator.encodeToken(rawToken);
+    public RefreshTokenRotationResponse rotate(String token) {
+        String encodedToken = tokenGenerator.encodeToken(token);
         RefreshToken currentToken =
                 refreshTokenRepository
-                        .findByTokenForUpdate(tokenHash)
+                        .findByTokenForUpdate(encodedToken)
                         .orElseThrow(InvalidRefreshTokenException::new);
         Instant now = Instant.now();
 
@@ -56,12 +56,12 @@ public class RefreshTokenService {
             throw new InvalidRefreshTokenException();
         }
 
-        String newRawToken = tokenGenerator.generateToken();
-        String newTokenHash = tokenGenerator.encodeToken(newRawToken);
+        String rawToken = tokenGenerator.generateToken();
+        String newEncodedToken = tokenGenerator.encodeToken(rawToken);
         RefreshToken replacement =
                 RefreshToken.create(
                         currentToken.getUser(),
-                        newTokenHash,
+                        newEncodedToken,
                         currentToken.getFamilyId(),
                         now.plus(properties.validityDuration()));
 
@@ -69,6 +69,17 @@ public class RefreshTokenService {
 
         currentToken.replaceWith(replacement, now);
 
-        return new RefreshTokenRotationResponse(currentToken.getUser().getId(), newRawToken);
+        return new RefreshTokenRotationResponse(currentToken.getUser().getId(), rawToken);
+    }
+
+    @Transactional
+    public void revoke(String token) {
+        String encodedToken = tokenGenerator.encodeToken(token);
+        RefreshToken currentToken =
+                refreshTokenRepository
+                        .findByTokenForUpdate(encodedToken)
+                        .orElseThrow(InvalidRefreshTokenException::new);
+
+        refreshTokenRepository.revokeActiveByFamilyId(currentToken.getFamilyId(), Instant.now());
     }
 }

@@ -40,10 +40,10 @@ public class EmailVerificationService {
 
     @Transactional
     public void verifyEmail(String rawToken) {
-        String token = tokenGenerator.encodeToken(rawToken);
+        String encodedToken = tokenGenerator.encodeToken(rawToken);
         EmailVerificationToken verificationToken =
                 tokenRepository
-                        .findByTokenForUpdate(token)
+                        .findByTokenForUpdate(encodedToken)
                         .orElseThrow(InvalidEmailVerificationTokenException::new);
 
         if (!verificationToken.isValid()) {
